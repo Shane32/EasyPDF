@@ -205,12 +205,7 @@ public partial class PDFWriter : IDisposable
         _marginOffset = new PointF(marginLeft, marginTop);
         _marginSize = new SizeF(_pageSize.Width - marginLeft - marginRight.Value, _pageSize.Height - marginTop - marginBottom.Value);
 
-        // Reapply the colors and reset the cached graphics settings for this page.
-        _appliedOpacity = (1f, 1f);
-        ForeColor = _foreColor;
-        FillColor = _fillColor;
-        // The color setters update the line style. Keep the first draw's reapplication on each page.
-        _lastLineStyle = null;
+        _InitPageVars();
 
         // Set the current (x, y) coordinates to (0, 0)
         _currentX = 0;

@@ -20,6 +20,18 @@ public partial class PDFWriter
     private Color _fillColor = Color.Black;
 
     /// <summary>
+    /// Reapplies the colors and resets cached drawing settings for a new page.
+    /// </summary>
+    private void _InitPageVars()
+    {
+        _appliedOpacity = (1f, 1f);
+        ForeColor = _foreColor;
+        FillColor = _fillColor;
+        // The color setters update the line style. Keep the first draw's reapplication on each page.
+        _lastLineStyle = null;
+    }
+
+    /// <summary>
     /// Completes the current line being drawn.
     /// </summary>
     public PDFWriter FinishLine()
