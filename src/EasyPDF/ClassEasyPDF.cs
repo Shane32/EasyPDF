@@ -205,6 +205,7 @@ public partial class PDFWriter : IDisposable
         _marginOffset = new PointF(marginLeft, marginTop);
         _marginSize = new SizeF(_pageSize.Width - marginLeft - marginRight.Value, _pageSize.Height - marginTop - marginBottom.Value);
 
+        // Reset page-local drawing caches and reapply the current colors.
         _InitPageVars();
 
         // Set the current (x, y) coordinates to (0, 0)
