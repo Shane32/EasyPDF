@@ -111,6 +111,65 @@ public class ClipTests
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DrawingKeepsTheColorsSetInsideNestedClips(bool disposeParentFirst)
+    {
+        using var writer = new PDFWriter { ScaleMode = ScaleModes.Points };
+        writer.NewPage(300, 300, false);
+
+        var parent = writer.Clip(new RectangleF(0, 0, 100, 100));
+        writer.ForeColor = Color.Lime;
+        writer.FillColor = Color.Yellow;
+        writer.MoveTo(10, 10).Rectangle(20, 20, fill: true);
+
+        var child = writer.Clip(new RectangleF(10, 10, 50, 50));
+        writer.ForeColor = Color.Red;
+        writer.FillColor = Color.Blue;
+        writer.MoveTo(20, 20).Rectangle(20, 20, fill: true);
+
+        if (!disposeParentFirst) {
+            child.Dispose();
+            writer.MoveTo(70, 70).Rectangle(20, 20, fill: true);
+        }
+        parent.Dispose();
+        child.Dispose();
+        writer.MoveTo(110, 110).Rectangle(20, 20, fill: true);
+
+        using var document = new PdfReader(writer.ToArray());
+        var parentColors = (Stroke: "0 1 0", Fill: "1 1 0");
+        var childColors = (Stroke: "1 0 0", Fill: "0 0 1");
+        ReadRectangleColors(document.GetPageContent(1)).ShouldBe(disposeParentFirst
+            ? new[] { parentColors, childColors, childColors }
+            : new[] { parentColors, childColors, childColors, childColors });
+    }
+
+    private static IEnumerable<(string Stroke, string Fill)> ReadRectangleColors(byte[] content)
+    {
+        var colors = (Stroke: "0 0 0", Fill: "0 0 0");
+        var savedColors = new Stack<(string Stroke, string Fill)>();
+        foreach (var (operation, operands) in ReadOperations(content)) {
+            switch (operation) {
+                case "q":
+                    savedColors.Push(colors);
+                    break;
+                case "Q":
+                    colors = savedColors.Pop();
+                    break;
+                case "RG":
+                    colors.Stroke = operands;
+                    break;
+                case "rg":
+                    colors.Fill = operands;
+                    break;
+                case "B":
+                    yield return colors;
+                    break;
+            }
+        }
+    }
+
     private static IEnumerable<string> ReadPageClipOperations(PdfReader document, int page)
         => ReadOperations(document.GetPageContent(page)).Select(command => command.Operator)
             .SkipWhile(operation => operation != "cm")
