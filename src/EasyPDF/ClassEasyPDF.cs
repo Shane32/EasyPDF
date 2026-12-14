@@ -122,6 +122,7 @@ public partial class PDFWriter : IDisposable
     /// <inheritdoc cref="AnnotatePage(string)"/>
     public void AnnotatePage(PdfReader reader)
     {
+        RestoreClips();
         var stamper = new PdfStamper(reader, _stream);
         _content2 = stamper.GetOverContent(1);
 
@@ -152,6 +153,7 @@ public partial class PDFWriter : IDisposable
 
         // Finish any pending line operations
         FinishLine();
+        RestoreClips();
 
         // If the document has not been initialized yet,
         // create a new Document object and set up a PDFWriter and DirectContent objects
@@ -284,6 +286,7 @@ public partial class PDFWriter : IDisposable
     {
         if (_content2 != null) {
             FinishLineAndUpdateLineStyle();
+            RestoreClips();
             _content2 = null;
         }
 
@@ -417,6 +420,7 @@ public partial class PDFWriter : IDisposable
             var newMarginOffset = new PointF(_Translate(value.Left), _Translate(value.Top));
             var difference = new PointF(newMarginOffset.X - _marginOffset.X, newMarginOffset.Y - _marginOffset.Y);
             if (difference.X != 0 || difference.Y != 0) {
+                FinishLine();
                 _content.ConcatCtm(1f, 0f, 0f, 1f, difference.X, difference.Y);
                 _marginOffset = newMarginOffset;
             }
