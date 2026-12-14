@@ -51,6 +51,7 @@ pdf.Close();
 | CurrentX                 | The current X position |
 | CurrentY                 | The current Y position |
 | FillColor                | The color for filling polygons and drawing barcodes |
+| FillOpacity              | The opacity for fills, text, pictures, barcodes, and QR codes. Uses `Opacity` when unset |
 | Font                     | The font name, size, and style used when writing text |
 | Font.FamilyName          | The font family name |
 | Font.Embedded            | Indicates if the font is embedded into the document; false if it is a built-in font |
@@ -75,6 +76,7 @@ pdf.Close();
 | Margins                  | Gets or sets the current page's margins |
 | MarginOffset             | Returns the offset of the left and top margins |
 | Metadata                 | Returns an object that can be used to get and set the document metadata |
+| Opacity                  | The stroke opacity |
 | PageSize                 | Returns the size of the current page including margins |
 | PictureAlignment         | The alignment of pictures and barcodes in relation to the current position |
 | Position                 | The current position |
@@ -169,6 +171,10 @@ pdf.ScaleMode = ScaleModes.Inches;
 pdf.PaintPicture(image, width: 3f);
 ```
 
+> **Note**
+>
+> Pictures use `FillOpacity` when set and `Opacity` otherwise.
+
 ## Line drawing commands
 
 | Method              | Description |
@@ -188,6 +194,16 @@ Note that once a line or polygon has begun, any call to a method other than `Lin
 `BezierTo`, `FinishLine` or `FinishPolygon` will implicitly call `FinishLine` to draw the line on the page.
 
 Lines will be 0.1 points in width if not specified by the `LineStyle.Width` property.
+
+Set `FillOpacity` to give a shape a translucent fill and an opaque border.
+
+```cs
+using (pdf.SaveState()) {
+    pdf.Opacity = 1f;
+    pdf.FillOpacity = 0.25f;
+    pdf.MoveTo(1, 1).Rectangle(2, 1, fill: true);
+}
+```
 
 ## Barcode / QR code commands
 

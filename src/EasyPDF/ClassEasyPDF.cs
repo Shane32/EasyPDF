@@ -129,6 +129,8 @@ public partial class PDFWriter : IDisposable
         _content.ConcatCtm(1, 0, 0, -1, 0, rect.Height);
 
         _stamper = stamper;
+        _lastLineStyle = null;
+        _appliedOpacity = (1f, 1f);
     }
 
     /// <summary>
@@ -203,8 +205,8 @@ public partial class PDFWriter : IDisposable
         _marginOffset = new PointF(marginLeft, marginTop);
         _marginSize = new SizeF(_pageSize.Width - marginLeft - marginRight.Value, _pageSize.Height - marginTop - marginBottom.Value);
 
-        // Reset line-related variables within the PDF
-        _InitLineVars();
+        // Reset page-local drawing caches and reapply the current colors.
+        _InitPageVars();
 
         // Set the current (x, y) coordinates to (0, 0)
         _currentX = 0;

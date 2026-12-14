@@ -20,13 +20,14 @@ public partial class PDFWriter
     private Color _fillColor = Color.Black;
 
     /// <summary>
-    /// When a document is initially created, this initializes <see cref="_content"/>
-    /// with the proper settings to draw lines.
+    /// Reapplies the colors and resets cached drawing settings for a new page.
     /// </summary>
-    private void _InitLineVars()
+    private void _InitPageVars()
     {
+        _appliedOpacity = (1f, 1f);
         ForeColor = _foreColor;
         FillColor = _fillColor;
+        // The color setters update the line style. Keep the first draw's reapplication on each page.
         _lastLineStyle = null;
     }
 
@@ -149,6 +150,8 @@ public partial class PDFWriter
             _lastLineStyle = LineStyle with { };
             _lastScaleMode = _scaleMode;
         }
+
+        ApplyOpacity();
     }
 
     /// <summary>
@@ -275,7 +278,7 @@ public partial class PDFWriter
         if (!(fill || border)) {
             return this;
         }
-        
+
         if (borderRadius == 0f) {
             _content.Rectangle(_currentX, _currentY, widthPoints, heightPoints);
         } else {
