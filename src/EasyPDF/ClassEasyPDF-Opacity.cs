@@ -27,9 +27,8 @@ public partial class PDFWriter
     }
 
     /// <summary>
-    /// Gets or sets an opacity from 0 to 1 for shape fills. Set to <see langword="null"/> to use
-    /// <see cref="Opacity"/> for shape fills. Strokes, text, pictures, barcodes, and QR codes use
-    /// <see cref="Opacity"/>.
+    /// Gets or sets an opacity from 0 to 1 for shape fills and pictures. Set to <see langword="null"/>
+    /// to use <see cref="Opacity"/> for both. Strokes, text, barcodes, and QR codes use <see cref="Opacity"/>.
     /// </summary>
     public float? FillOpacity {
         get => _fillOpacity;

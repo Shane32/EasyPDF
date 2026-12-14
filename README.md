@@ -51,7 +51,7 @@ pdf.Close();
 | CurrentX                 | The current X position |
 | CurrentY                 | The current Y position |
 | FillColor                | The color for filling polygons and drawing barcodes |
-| FillOpacity              | The opacity for shape fills, or `null` to inherit `Opacity` |
+| FillOpacity              | The opacity for shape fills and pictures, or `null` to inherit `Opacity` |
 | Font                     | The font name, size, and style used when writing text |
 | Font.FamilyName          | The font family name |
 | Font.Embedded            | Indicates if the font is embedded into the document; false if it is a built-in font |
@@ -92,8 +92,8 @@ Pen widths, font sizes, and paragraph spacing are always specified in points.
 
 Both opacity properties accept values from `0` (transparent) to `1` (opaque).
 `Opacity` defaults to `1` and applies to lines, shape borders and fills, text,
-pictures, barcodes, and QR codes. Set `FillOpacity` to give shape fills a different
-opacity, or set it to `null` to use `Opacity` for fills again. Both settings persist
+pictures, barcodes, and QR codes. Set `FillOpacity` to override it for shape fills
+and pictures, or set it to `null` to use `Opacity` for both. Both settings persist
 across pages and are restored by `SaveState`. Changing either setting finishes any
 pending line using the previous opacity.
 
@@ -103,7 +103,7 @@ using (pdf.SaveState()) {
     pdf.FillOpacity = 0.25f;
     pdf.Rectangle(100, 50, fill: true);
 
-    pdf.Opacity = 0.5f;
+    pdf.FillOpacity = 0.5f;
     pdf.MoveTo(110, 0).PaintPicture(image, width: 100);
 }
 ```
@@ -169,7 +169,7 @@ Times, Helvetica, Courier, Symbol and ZapfDingbats.
 
 There is a single command, `PaintPicture` which can print a `ITextImage` instance
 to the PDF file.  Pictures are positioned according to the `PictureAlignment` property.
-Set `Opacity` to fade a picture.
+Pictures use `FillOpacity` when set and `Opacity` otherwise.
 
 The following sample shows how to load a picture from an embedded resource
 and adds it to the PDF:

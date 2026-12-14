@@ -12,7 +12,7 @@ public partial class PDFWriter
 
     /// <summary>
     /// Prints the specified image at the current position with the specified size.
-    /// The picture is painted using the current <see cref="Opacity"/>.
+    /// Uses <see cref="FillOpacity"/> when set, or <see cref="Opacity"/> otherwise.
     /// The current position on the page is not changed by this method.
     /// </summary>
     public PDFWriter PaintPicture(iTextImage img, float? width = null, float? height = null)
@@ -77,7 +77,7 @@ public partial class PDFWriter
             }
         }
 
-        ApplyOpacity();
+        ApplyOpacity(useFillOpacity: true);
         _content.AddImage(img, widthPoints, 0, 0, -heightPoints, _currentX + offsetX, _currentY + offsetY);
 
         return this;
