@@ -77,6 +77,7 @@ public partial class PDFWriter
             }
         }
 
+        ApplyOpacity();
         _content.AddImage(img, widthPoints, 0, 0, -heightPoints, _currentX + offsetX, _currentY + offsetY);
 
         return this;

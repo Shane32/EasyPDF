@@ -7,6 +7,7 @@ public partial class PDFWriter
 {
     private float _opacity = 1f;
     private float? _fillOpacity;
+    private (float Stroke, float Fill) _appliedOpacity = (1f, 1f);
     private Dictionary<(float Stroke, float Fill), PdfGState>? _opacityStates;
 
     /// <summary>
@@ -21,8 +22,6 @@ public partial class PDFWriter
                 return;
 
             FinishLine();
-            if (_content2 != null)
-                _content.SetGState(GetOpacityState(value, value));
             _opacity = value;
         }
     }
@@ -51,21 +50,16 @@ public partial class PDFWriter
             throw new ArgumentOutOfRangeException(propertyName, value, "Opacity must be between 0 and 1.");
     }
 
-    private void InitializeOpacity()
-    {
-        if (_opacity != 1f)
-            _content.SetGState(GetOpacityState(_opacity, _opacity));
-    }
+    private void ResetAppliedOpacity() => _appliedOpacity = (1f, 1f);
 
-    private bool BeginShapeFillOpacity()
+    private void ApplyOpacity(bool useFillOpacity = false)
     {
-        if (!_fillOpacity.HasValue || _fillOpacity.Value == _opacity)
-            return false;
+        var opacity = (Stroke: _opacity, Fill: useFillOpacity ? _fillOpacity ?? _opacity : _opacity);
+        if (_appliedOpacity == opacity)
+            return;
 
-        var state = GetOpacityState(_opacity, _fillOpacity.Value);
-        _content.SaveState();
-        _content.SetGState(state);
-        return true;
+        _content.SetGState(GetOpacityState(opacity.Stroke, opacity.Fill));
+        _appliedOpacity = opacity;
     }
 
     private PdfGState GetOpacityState(float stroke, float fill)

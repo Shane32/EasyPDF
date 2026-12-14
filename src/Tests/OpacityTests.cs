@@ -48,6 +48,37 @@ public class OpacityTests
         GetPaintOperations(document, 2).ShouldBe(new[] { ("B", 1f, 0.25f), ("B", 1f, 1f) });
     }
 
+    [Fact]
+    public void EmitsGraphicsStateOnlyWhenTheAppliedOpacityChanges()
+    {
+        using var writer = new PDFWriter { ScaleMode = ScaleModes.Points };
+        writer.NewPage(300, 300, false);
+        writer.Opacity = 0.75f;
+        writer.Opacity = 0.5f;
+        writer.FillOpacity = 0.25f;
+        writer.Rectangle(50, 25, fill: true);
+        writer.Circle(10, fill: true);
+        writer.FillOpacity = null;
+        writer.Rectangle(50, 25, fill: true);
+        writer.FillOpacity = 0.25f;
+        writer.Rectangle(50, 25, fill: true);
+
+        var parser = new PdfContentParser(new PrTokeniser(writer.GetDirectContent().InternalBuffer.ToByteArray()));
+        var commands = new List<PdfObject>();
+        var states = new List<PdfName>();
+        while (parser.Parse(commands).Count != 0) {
+            var operation = commands[commands.Count - 1].ToString();
+            operation.ShouldNotBe("q");
+            operation.ShouldNotBe("Q");
+            if (operation == "gs")
+                states.Add((PdfName)commands[0]);
+        }
+
+        states.Count.ShouldBe(3);
+        states[0].ShouldBe(states[2]);
+        states[0].ShouldNotBe(states[1]);
+    }
+
     [Theory]
     [InlineData(-0.1f)]
     [InlineData(1.1f)]

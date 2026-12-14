@@ -62,7 +62,7 @@ public partial class PDFWriter : IDisposable
     }
 
     /// <summary>
-    /// Returns the underlying <see cref="PdfContentByte"/>, which uses the current <see cref="Opacity"/>.
+    /// Returns the underlying <see cref="PdfContentByte"/>. Direct drawing uses the active PDF graphics state.
     /// </summary>
     public PdfContentByte GetDirectContent() => _content;
 
@@ -127,7 +127,7 @@ public partial class PDFWriter : IDisposable
 
         var rect = reader.GetPageSizeWithRotation(1);
         _content.ConcatCtm(1, 0, 0, -1, 0, rect.Height);
-        InitializeOpacity();
+        ResetAppliedOpacity();
     }
 
     /// <summary>
@@ -204,7 +204,7 @@ public partial class PDFWriter : IDisposable
 
         // Reset line-related variables within the PDF
         _InitLineVars();
-        InitializeOpacity();
+        ResetAppliedOpacity();
 
         // Set the current (x, y) coordinates to (0, 0)
         _currentX = 0;

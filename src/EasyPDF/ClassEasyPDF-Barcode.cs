@@ -194,6 +194,7 @@ public partial class PDFWriter
             Font = null,
             BarHeight = _Translate(height.Value),
         };
+        ApplyOpacity();
         _content.SaveState();
         try {
             var m11 = width.HasValue ? (width.Value / _TranslateRev(c.BarcodeSize.Width)) : 1f;
