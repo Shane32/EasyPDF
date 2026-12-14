@@ -10,6 +10,8 @@ internal class SaveState : IDisposable
     private readonly PointF _position;
     private readonly Color _fillColor;
     private readonly Color _foreColor;
+    private readonly float _opacity;
+    private readonly float? _fillOpacity;
     private readonly LineStyle _lineStyle;
     private readonly PictureAlignment _pictureAlignment;
     private readonly TextAlignment _textAlignment;
@@ -23,6 +25,8 @@ internal class SaveState : IDisposable
         _position = writer.Position;
         _fillColor = writer.FillColor;
         _foreColor = writer.ForeColor;
+        _opacity = writer.Opacity;
+        _fillOpacity = writer.FillOpacity;
         _lineStyle = writer.LineStyle with { };
         _pictureAlignment = writer.PictureAlignment;
         _textAlignment = writer.TextAlignment;
@@ -40,6 +44,8 @@ internal class SaveState : IDisposable
         writer.Font = _font;
         writer.ForeColor = _foreColor;
         writer.FillColor = _fillColor;
+        writer.Opacity = _opacity;
+        writer.FillOpacity = _fillOpacity;
         writer.LineStyle = _lineStyle;
         writer.PictureAlignment = _pictureAlignment;
         writer.TextAlignment = _textAlignment;

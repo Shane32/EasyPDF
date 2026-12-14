@@ -62,7 +62,7 @@ public partial class PDFWriter : IDisposable
     }
 
     /// <summary>
-    /// Returns the underlying <see cref="PdfContentByte"/>.
+    /// Returns the underlying <see cref="PdfContentByte"/>, which uses the current <see cref="Opacity"/>.
     /// </summary>
     public PdfContentByte GetDirectContent() => _content;
 
@@ -122,13 +122,12 @@ public partial class PDFWriter : IDisposable
     /// <inheritdoc cref="AnnotatePage(string)"/>
     public void AnnotatePage(PdfReader reader)
     {
-        var stamper = new PdfStamper(reader, _stream);
-        _content2 = stamper.GetOverContent(1);
+        _stamper = new PdfStamper(reader, _stream);
+        _content2 = _stamper.GetOverContent(1);
 
         var rect = reader.GetPageSizeWithRotation(1);
         _content.ConcatCtm(1, 0, 0, -1, 0, rect.Height);
-
-        _stamper = stamper;
+        InitializeOpacity();
     }
 
     /// <summary>
@@ -205,6 +204,7 @@ public partial class PDFWriter : IDisposable
 
         // Reset line-related variables within the PDF
         _InitLineVars();
+        InitializeOpacity();
 
         // Set the current (x, y) coordinates to (0, 0)
         _currentX = 0;

@@ -51,6 +51,7 @@ pdf.Close();
 | CurrentX                 | The current X position |
 | CurrentY                 | The current Y position |
 | FillColor                | The color for filling polygons and drawing barcodes |
+| FillOpacity              | The opacity for shape fills, or `null` to inherit `Opacity` |
 | Font                     | The font name, size, and style used when writing text |
 | Font.FamilyName          | The font family name |
 | Font.Embedded            | Indicates if the font is embedded into the document; false if it is a built-in font |
@@ -75,6 +76,7 @@ pdf.Close();
 | Margins                  | Gets or sets the current page's margins |
 | MarginOffset             | Returns the offset of the left and top margins |
 | Metadata                 | Returns an object that can be used to get and set the document metadata |
+| Opacity                  | The default drawing opacity for lines, shapes, text, pictures, barcodes, and QR codes |
 | PageSize                 | Returns the size of the current page including margins |
 | PictureAlignment         | The alignment of pictures and barcodes in relation to the current position |
 | Position                 | The current position |
@@ -85,6 +87,26 @@ pdf.Close();
 Note that drawing coordinates are always specified or returned based on the current
 `ScaleMode` setting, and coordinate (0, 0) is the top-left corner of the page/margin.
 Pen widths, font sizes, and paragraph spacing are always specified in points.
+
+### Drawing opacity
+
+Both opacity properties accept values from `0` (transparent) to `1` (opaque).
+`Opacity` defaults to `1` and applies to lines, shape borders and fills, text,
+pictures, barcodes, and QR codes. Set `FillOpacity` to give shape fills a different
+opacity, or set it to `null` to use `Opacity` for fills again. Both settings persist
+across pages and are restored by `SaveState`. Changing either setting finishes any
+pending line using the previous opacity.
+
+```cs
+using (pdf.SaveState()) {
+    pdf.Opacity = 1f;
+    pdf.FillOpacity = 0.25f;
+    pdf.Rectangle(100, 50, fill: true);
+
+    pdf.Opacity = 0.5f;
+    pdf.MoveTo(110, 0).PaintPicture(image, width: 100);
+}
+```
 
 ## Methods
 
@@ -147,6 +169,7 @@ Times, Helvetica, Courier, Symbol and ZapfDingbats.
 
 There is a single command, `PaintPicture` which can print a `ITextImage` instance
 to the PDF file.  Pictures are positioned according to the `PictureAlignment` property.
+Set `Opacity` to fade a picture.
 
 The following sample shows how to load a picture from an embedded resource
 and adds it to the PDF:

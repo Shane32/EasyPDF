@@ -16,6 +16,7 @@ public partial class PDFWriter
     private float _polygonStartY;
 
     private bool _inLine;
+    private bool _pathHasFillOpacity;
     private Color _foreColor = Color.Black;
     private Color _fillColor = Color.Black;
 
@@ -39,7 +40,7 @@ public partial class PDFWriter
             try {
                 _content.Stroke();
             } finally {
-                _inLine = false;
+                FinishPath();
             }
         }
 
@@ -85,9 +86,9 @@ public partial class PDFWriter
                     _content.NewPath();
                 }
             } finally {
-                _inLine = false;
                 _currentX = _polygonStartX;
                 _currentY = _polygonStartY;
+                FinishPath();
             }
         }
 
@@ -216,9 +217,20 @@ public partial class PDFWriter
     {
         UpdateLineStyle();
         if (!_inLine) {
+            // The graphics state must be set before the PDF path begins.
+            _pathHasFillOpacity = BeginShapeFillOpacity();
             _content.MoveTo(_currentX, _currentY);
             _polygonStartX = _currentX;
             _polygonStartY = _currentY;
+        }
+    }
+
+    private void FinishPath()
+    {
+        _inLine = false;
+        if (_pathHasFillOpacity) {
+            _pathHasFillOpacity = false;
+            _content.RestoreState();
         }
     }
 
@@ -266,22 +278,36 @@ public partial class PDFWriter
     /// <param name="fill">Fills the rectange with the current <see cref="FillColor"/>.</param>
     /// <param name="border">Draws a border on the rectangle with the current <see cref="ForeColor"/>.</param>
     public PDFWriter Rectangle(float width, float height, float borderRadius = 0f, bool fill = false, bool border = true)
+        => Rectangle(width, height, borderRadius, fill, border, applyFillOpacity: true);
+
+    private PDFWriter Rectangle(float width, float height, float borderRadius, bool fill, bool border, bool applyFillOpacity)
     {
         FinishLineAndUpdateLineStyle();
 
         var widthPoints = _Translate(width);
         var heightPoints = _Translate(height);
 
-        if (!(fill || border)) {
+        if (!(fill || border))
             return this;
-        }
-        
-        if (borderRadius == 0f) {
-            _content.Rectangle(_currentX, _currentY, widthPoints, heightPoints);
-        } else {
-            _content.RoundRectangle(_currentX, _currentY, widthPoints, heightPoints, _Translate(borderRadius));
+
+        var restore = fill && applyFillOpacity && BeginShapeFillOpacity();
+        try {
+            if (borderRadius == 0f) {
+                _content.Rectangle(_currentX, _currentY, widthPoints, heightPoints);
+            } else {
+                _content.RoundRectangle(_currentX, _currentY, widthPoints, heightPoints, _Translate(borderRadius));
+            }
+            PaintShape(border, fill);
+        } finally {
+            if (restore)
+                _content.RestoreState();
         }
 
+        return this;
+    }
+
+    private void PaintShape(bool border, bool fill)
+    {
         if (border) {
             if (fill)
                 _content.FillStroke();
@@ -290,8 +316,6 @@ public partial class PDFWriter
         } else {
             _content.Fill();
         }
-
-        return this;
     }
 
     /// <summary>
@@ -382,14 +406,13 @@ public partial class PDFWriter
         if (!(border || fill))
             return this;
 
-        _content.Circle(_currentX, _currentY, _Translate(radius));
-        if (border) {
-            if (fill)
-                _content.FillStroke();
-            else
-                _content.Stroke();
-        } else {
-            _content.Fill();
+        var restore = fill && BeginShapeFillOpacity();
+        try {
+            _content.Circle(_currentX, _currentY, _Translate(radius));
+            PaintShape(border, fill);
+        } finally {
+            if (restore)
+                _content.RestoreState();
         }
 
         return this;
