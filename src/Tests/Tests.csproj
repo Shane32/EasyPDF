@@ -9,9 +9,9 @@
     <TestTfmsInParallel>false</TestTfmsInParallel>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::Linux)))' != 'true'">
-    <TargetFrameworks>netcoreapp2.1;netcoreapp3.1;$(TargetFrameworks)</TargetFrameworks>
-    <TargetFrameworks Condition="'$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::Windows)))' == 'true'">$(TargetFrameworks);net462;net472;net48</TargetFrameworks>
+  <PropertyGroup Condition="!$([System.OperatingSystem]::IsLinux())">
+    <_WindowsTargetFrameworks Condition="$([System.OperatingSystem]::IsWindows())">;net462;net472;net48</_WindowsTargetFrameworks>
+    <TargetFrameworks>netcoreapp2.1;netcoreapp3.1;$(TargetFrameworks)$(_WindowsTargetFrameworks)</TargetFrameworks>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
