@@ -8,8 +8,12 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    environment: Production
+    permissions:
+      contents: write
+      id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check github.ref starts with 'refs/tags/'
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         run: |
@@ -23,13 +27,10 @@ jobs:
           version="${github_ref:10}"
           echo version=$version
           echo "version=$version" >> $GITHUB_ENV
-      - name: Use .NET Core 8.0 SDK
-        uses: actions/setup-dotnet@v4
+      - name: Use .NET SDK
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '8.0.x'
-          source-url: https://api.nuget.org/v3/index.json
-        env:
-          NUGET_AUTH_TOKEN: ${{secrets.NUGET_AUTH_TOKEN}}
+          global-json-file: global.json
       - name: Install dependencies
         run: dotnet restore
       - name: Build solution [Release]
@@ -37,30 +38,38 @@ jobs:
       - name: Pack solution [Release]
         run: dotnet pack --no-restore --no-build -c Release -p:Version=$version -o out
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Nuget packages
           path: |
             out/*
+      - name: Log in to NuGet.org
+        uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: ${{ vars.NUGET_USER }}
       - name: Publish Nuget packages to Nuget registry
-        run: dotnet nuget push "out/*" -k ${{secrets.NUGET_AUTH_TOKEN}}
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "out/*" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
       - name: Upload nuget packages as release artifacts
-        uses: actions/github-script@v4
+        uses: actions/github-script@v9
         with:
           github-token: ${{secrets.GITHUB_TOKEN}}
           script: |
             console.log('environment', process.versions);
-            const fs = require('fs').promises;
-            const { repo: { owner, repo }, sha } = context;
+            const fs = require('node:fs/promises');
+            const { owner, repo } = context.repo;
 
-            for (let file of await fs.readdir('out')) {
+            for (const file of await fs.readdir('out')) {
               console.log('uploading', file);
 
-              await github.repos.uploadReleaseAsset({
+              await github.rest.repos.uploadReleaseAsset({
                 owner,
                 repo,
-                release_id: ${{ github.event.release.id }},
+                release_id: context.payload.release.id,
                 name: file,
+                headers: { 'content-type': 'application/octet-stream' },
                 data: await fs.readFile(`out/${file}`)
               });
             }
