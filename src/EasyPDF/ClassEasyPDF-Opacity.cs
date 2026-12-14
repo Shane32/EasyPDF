@@ -11,8 +11,8 @@ public partial class PDFWriter
     private Dictionary<(float Stroke, float Fill), PdfGState>? _opacityStates;
 
     /// <summary>
-    /// Gets or sets the default drawing opacity for lines, shape borders and fills, text, pictures,
-    /// barcodes, and QR codes. Values range from 0 (transparent) to 1 (opaque, the default).
+    /// Gets or sets the PDF stroking opacity (<c>CA</c>) from 0 (transparent) to 1 (opaque, the default).
+    /// This also supplies the nonstroking opacity when <see cref="FillOpacity"/> is <see langword="null"/>.
     /// </summary>
     public float Opacity {
         get => _opacity;
@@ -27,8 +27,8 @@ public partial class PDFWriter
     }
 
     /// <summary>
-    /// Gets or sets an opacity from 0 to 1 for shape fills and pictures. Set to <see langword="null"/>
-    /// to use <see cref="Opacity"/> for both. Strokes, text, barcodes, and QR codes use <see cref="Opacity"/>.
+    /// Gets or sets the PDF nonstroking opacity (<c>ca</c>) from 0 to 1 for shape fills, text fills,
+    /// pictures, barcodes, and QR codes. Set to <see langword="null"/> to inherit <see cref="Opacity"/>.
     /// </summary>
     public float? FillOpacity {
         get => _fillOpacity;
@@ -51,9 +51,9 @@ public partial class PDFWriter
 
     private void ResetAppliedOpacity() => _appliedOpacity = (1f, 1f);
 
-    private void ApplyOpacity(bool useFillOpacity = false)
+    private void ApplyOpacity()
     {
-        var opacity = (Stroke: _opacity, Fill: useFillOpacity ? _fillOpacity ?? _opacity : _opacity);
+        var opacity = (Stroke: _opacity, Fill: _fillOpacity ?? _opacity);
         if (_appliedOpacity == opacity)
             return;
 

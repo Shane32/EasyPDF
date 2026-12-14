@@ -51,7 +51,7 @@ pdf.Close();
 | CurrentX                 | The current X position |
 | CurrentY                 | The current Y position |
 | FillColor                | The color for filling polygons and drawing barcodes |
-| FillOpacity              | The opacity for shape fills and pictures, or `null` to inherit `Opacity` |
+| FillOpacity              | The PDF nonstroking opacity for fills, pictures, text, barcodes, and QR codes, or `null` to inherit `Opacity` |
 | Font                     | The font name, size, and style used when writing text |
 | Font.FamilyName          | The font family name |
 | Font.Embedded            | Indicates if the font is embedded into the document; false if it is a built-in font |
@@ -76,7 +76,7 @@ pdf.Close();
 | Margins                  | Gets or sets the current page's margins |
 | MarginOffset             | Returns the offset of the left and top margins |
 | Metadata                 | Returns an object that can be used to get and set the document metadata |
-| Opacity                  | The default drawing opacity for lines, shapes, text, pictures, barcodes, and QR codes |
+| Opacity                  | The PDF stroking opacity and the fallback opacity for nonstroking operations |
 | PageSize                 | Returns the size of the current page including margins |
 | PictureAlignment         | The alignment of pictures and barcodes in relation to the current position |
 | Position                 | The current position |
@@ -91,10 +91,11 @@ Pen widths, font sizes, and paragraph spacing are always specified in points.
 ### Drawing opacity
 
 Both opacity properties accept values from `0` (transparent) to `1` (opaque).
-`Opacity` defaults to `1` and applies to lines, shape borders and fills, text,
-pictures, barcodes, and QR codes. Set `FillOpacity` to override it for shape fills
-and pictures, or set it to `null` to use `Opacity` for both. Both settings persist
-across pages and are restored by `SaveState`. Changing either setting finishes any
+`Opacity` controls PDF strokes (`CA`), including lines and shape borders, and
+defaults to `1`. `FillOpacity` controls nonstroking operations (`ca`), including
+shape fills, text fills, pictures, barcodes, and QR codes. When `FillOpacity` is
+`null`, nonstroking operations inherit `Opacity`. Both settings persist across
+pages and are restored by `SaveState`. Changing either setting finishes any
 pending line using the previous opacity.
 
 ```cs
@@ -103,7 +104,6 @@ using (pdf.SaveState()) {
     pdf.FillOpacity = 0.25f;
     pdf.Rectangle(100, 50, fill: true);
 
-    pdf.FillOpacity = 0.5f;
     pdf.MoveTo(110, 0).PaintPicture(image, width: 100);
 }
 ```

@@ -6,7 +6,7 @@ namespace Tests;
 public class OpacityTests
 {
     [Fact]
-    public void AppliesDrawingAndFillOpacityToTheCorrectOperations()
+    public void AppliesStrokeAndNonstrokingOpacityToDrawingOperations()
     {
         using var writer = new PDFWriter { ScaleMode = ScaleModes.Points, Opacity = 0.5f };
         writer.NewPage(300, 300, false);
@@ -16,9 +16,7 @@ public class OpacityTests
         writer.Rectangle(50, 25, fill: true);
         writer.MoveTo(60, 0).PaintPicture(image);
         writer.MoveTo(0, 35).WriteLine("Draft");
-        writer.MoveTo(150, 35).Rectangle(25, 10, fill: true);
         writer.MoveTo(0, 50).Barcode("Draft");
-        writer.MoveTo(150, 50).Rectangle(25, 10, fill: true);
         writer.MoveTo(0, 80).QRCode("Draft");
         writer.MoveTo(200, 35).LineTo(10, 0).LineTo(0, 10).FinishPolygon(true, true);
         writer.MoveTo(250, 35).LineTo(10, 0);
@@ -40,13 +38,11 @@ public class OpacityTests
 
         using var document = new PdfReader(writer.ToArray());
         var marks = GetPaintOperations(document, 1);
-        marks.Where(mark => mark is { Operator: "f" }).ShouldAllBe(mark => mark.Fill == 0.5f);
+        marks.Where(mark => mark is { Operator: "f" }).ShouldAllBe(mark => mark.Fill == 0.25f);
         marks.Where(mark => mark.Operator != "f").ShouldBe(new[] {
             ("B", 0.5f, 0.25f),
             ("Do", 0.5f, 0.25f),
-            ("TJ", 0.5f, 0.5f),
-            ("B", 0.5f, 0.25f),
-            ("B", 0.5f, 0.25f),
+            ("TJ", 0.5f, 0.25f),
             ("b", 0.5f, 0.25f),
             ("S", 0.5f, 0.25f),
             ("B", 1f, 0.25f),

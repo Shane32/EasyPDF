@@ -217,7 +217,7 @@ public partial class PDFWriter
         UpdateLineStyle();
         if (!_inLine) {
             // The graphics state must be set before the PDF path begins.
-            ApplyOpacity(useFillOpacity: true);
+            ApplyOpacity();
             _content.MoveTo(_currentX, _currentY);
             _polygonStartX = _currentX;
             _polygonStartY = _currentY;
@@ -268,9 +268,6 @@ public partial class PDFWriter
     /// <param name="fill">Fills the rectange with the current <see cref="FillColor"/>.</param>
     /// <param name="border">Draws a border on the rectangle with the current <see cref="ForeColor"/>.</param>
     public PDFWriter Rectangle(float width, float height, float borderRadius = 0f, bool fill = false, bool border = true)
-        => Rectangle(width, height, borderRadius, fill, border, applyFillOpacity: true);
-
-    private PDFWriter Rectangle(float width, float height, float borderRadius, bool fill, bool border, bool applyFillOpacity)
     {
         FinishLineAndUpdateLineStyle();
 
@@ -280,7 +277,7 @@ public partial class PDFWriter
         if (!(fill || border))
             return this;
 
-        ApplyOpacity(useFillOpacity: fill && applyFillOpacity);
+        ApplyOpacity();
         if (borderRadius == 0f) {
             _content.Rectangle(_currentX, _currentY, widthPoints, heightPoints);
         } else {
@@ -391,7 +388,7 @@ public partial class PDFWriter
         if (!(border || fill))
             return this;
 
-        ApplyOpacity(useFillOpacity: fill);
+        ApplyOpacity();
         _content.Circle(_currentX, _currentY, _Translate(radius));
         PaintShape(border, fill);
 

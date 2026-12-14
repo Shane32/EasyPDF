@@ -90,7 +90,7 @@ public partial class PDFWriter
             for (int col = quietBorder; col < (count + quietBorder); col++) {
                 if (rowData[col]) {
                     MoveTo(x + (col - quietBorder) * boxSize, y + (row - quietBorder) * boxSize);
-                    Rectangle(boxSize, boxSize, 0, true, false, applyFillOpacity: false);
+                    Rectangle(boxSize, boxSize, 0, true, false);
                 }
             }
         }
