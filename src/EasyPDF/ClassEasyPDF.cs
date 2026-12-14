@@ -62,7 +62,7 @@ public partial class PDFWriter : IDisposable
     }
 
     /// <summary>
-    /// Returns the underlying <see cref="PdfContentByte"/>. Direct drawing uses the active PDF graphics state.
+    /// Returns the underlying <see cref="PdfContentByte"/>.
     /// </summary>
     public PdfContentByte GetDirectContent() => _content;
 
@@ -122,12 +122,15 @@ public partial class PDFWriter : IDisposable
     /// <inheritdoc cref="AnnotatePage(string)"/>
     public void AnnotatePage(PdfReader reader)
     {
-        _stamper = new PdfStamper(reader, _stream);
-        _content2 = _stamper.GetOverContent(1);
+        var stamper = new PdfStamper(reader, _stream);
+        _content2 = stamper.GetOverContent(1);
 
         var rect = reader.GetPageSizeWithRotation(1);
         _content.ConcatCtm(1, 0, 0, -1, 0, rect.Height);
-        ResetAppliedOpacity();
+
+        _stamper = stamper;
+        _lastLineStyle = null;
+        _appliedOpacity = (1f, 1f);
     }
 
     /// <summary>
@@ -202,9 +205,12 @@ public partial class PDFWriter : IDisposable
         _marginOffset = new PointF(marginLeft, marginTop);
         _marginSize = new SizeF(_pageSize.Width - marginLeft - marginRight.Value, _pageSize.Height - marginTop - marginBottom.Value);
 
-        // Reset line-related variables within the PDF
-        _InitLineVars();
-        ResetAppliedOpacity();
+        // Reapply the colors and reset the cached graphics settings for this page.
+        _appliedOpacity = (1f, 1f);
+        ForeColor = _foreColor;
+        FillColor = _fillColor;
+        // The color setters update the line style. Keep the first draw's reapplication on each page.
+        _lastLineStyle = null;
 
         // Set the current (x, y) coordinates to (0, 0)
         _currentX = 0;

@@ -11,8 +11,7 @@ public partial class PDFWriter
     private Dictionary<(float Stroke, float Fill), PdfGState>? _opacityStates;
 
     /// <summary>
-    /// Gets or sets the PDF stroking opacity (<c>CA</c>) from 0 (transparent) to 1 (opaque, the default).
-    /// This also supplies the nonstroking opacity when <see cref="FillOpacity"/> is <see langword="null"/>.
+    /// Gets or sets the stroke opacity from 0 to 1, where 1 is opaque.
     /// </summary>
     public float Opacity {
         get => _opacity;
@@ -27,8 +26,8 @@ public partial class PDFWriter
     }
 
     /// <summary>
-    /// Gets or sets the PDF nonstroking opacity (<c>ca</c>) from 0 to 1 for shape fills, text fills,
-    /// pictures, barcodes, and QR codes. Set to <see langword="null"/> to inherit <see cref="Opacity"/>.
+    /// Gets or sets the nonstroking opacity from 0 to 1, where 1 is opaque.
+    /// Uses <see cref="Opacity"/> when <see langword="null"/>.
     /// </summary>
     public float? FillOpacity {
         get => _fillOpacity;
@@ -48,8 +47,6 @@ public partial class PDFWriter
         if (!(value >= 0f && value <= 1f))
             throw new ArgumentOutOfRangeException(propertyName, value, "Opacity must be between 0 and 1.");
     }
-
-    private void ResetAppliedOpacity() => _appliedOpacity = (1f, 1f);
 
     private void ApplyOpacity()
     {

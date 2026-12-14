@@ -109,7 +109,6 @@ public partial class PDFWriter
         var bf = f.GetCalculatedBaseFont(true);
         var textWidthPoints = 0f;
         if (!string.IsNullOrEmpty(text)) {
-            ApplyOpacity();
             _content.SaveState();
             _content.SetCharacterSpacing(Font.CharacterSpacing);
             try {

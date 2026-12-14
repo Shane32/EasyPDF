@@ -66,7 +66,20 @@ public class OpacityTests
         writer.FillOpacity = 0.25f;
         writer.Rectangle(50, 25, fill: true);
 
-        var parser = new PdfContentParser(new PrTokeniser(writer.GetDirectContent().InternalBuffer.ToByteArray()));
+        var states = GetShapeGraphicsStates(writer.GetDirectContent());
+        states.Count.ShouldBe(3);
+        states[0].ShouldBe(states[2]);
+        states[0].ShouldNotBe(states[1]);
+
+        writer.FillOpacity = 0.75f;
+        writer.NewPage(300, 300, false);
+        writer.Rectangle(50, 25, fill: true);
+        GetShapeGraphicsStates(writer.GetDirectContent()).Count.ShouldBe(1);
+    }
+
+    private static List<PdfName> GetShapeGraphicsStates(PdfContentByte content)
+    {
+        var parser = new PdfContentParser(new PrTokeniser(content.InternalBuffer.ToByteArray()));
         var commands = new List<PdfObject>();
         var states = new List<PdfName>();
         while (parser.Parse(commands).Count != 0) {
@@ -77,9 +90,7 @@ public class OpacityTests
                 states.Add((PdfName)commands[0]);
         }
 
-        states.Count.ShouldBe(3);
-        states[0].ShouldBe(states[2]);
-        states[0].ShouldNotBe(states[1]);
+        return states;
     }
 
     [Theory]

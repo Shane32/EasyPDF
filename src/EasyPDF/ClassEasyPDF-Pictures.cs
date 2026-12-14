@@ -11,8 +11,8 @@ public partial class PDFWriter
     public PictureAlignment PictureAlignment { get; set; }
 
     /// <summary>
-    /// Prints the specified image at the current position with the specified size.
-    /// Uses <see cref="FillOpacity"/> when set, or <see cref="Opacity"/> otherwise.
+    /// Prints the specified image at the current position with the specified size, using
+    /// <see cref="FillOpacity"/> if set, or <see cref="Opacity"/> otherwise.
     /// The current position on the page is not changed by this method.
     /// </summary>
     public PDFWriter PaintPicture(iTextImage img, float? width = null, float? height = null)
@@ -77,7 +77,6 @@ public partial class PDFWriter
             }
         }
 
-        ApplyOpacity();
         _content.AddImage(img, widthPoints, 0, 0, -heightPoints, _currentX + offsetX, _currentY + offsetY);
 
         return this;

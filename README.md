@@ -51,7 +51,7 @@ pdf.Close();
 | CurrentX                 | The current X position |
 | CurrentY                 | The current Y position |
 | FillColor                | The color for filling polygons and drawing barcodes |
-| FillOpacity              | The PDF nonstroking opacity for fills, pictures, text, barcodes, and QR codes, or `null` to inherit `Opacity` |
+| FillOpacity              | The opacity for fills, text, pictures, barcodes, and QR codes. Uses `Opacity` when unset |
 | Font                     | The font name, size, and style used when writing text |
 | Font.FamilyName          | The font family name |
 | Font.Embedded            | Indicates if the font is embedded into the document; false if it is a built-in font |
@@ -76,7 +76,7 @@ pdf.Close();
 | Margins                  | Gets or sets the current page's margins |
 | MarginOffset             | Returns the offset of the left and top margins |
 | Metadata                 | Returns an object that can be used to get and set the document metadata |
-| Opacity                  | The PDF stroking opacity and the fallback opacity for nonstroking operations |
+| Opacity                  | The stroke opacity |
 | PageSize                 | Returns the size of the current page including margins |
 | PictureAlignment         | The alignment of pictures and barcodes in relation to the current position |
 | Position                 | The current position |
@@ -87,26 +87,6 @@ pdf.Close();
 Note that drawing coordinates are always specified or returned based on the current
 `ScaleMode` setting, and coordinate (0, 0) is the top-left corner of the page/margin.
 Pen widths, font sizes, and paragraph spacing are always specified in points.
-
-### Drawing opacity
-
-Both opacity properties accept values from `0` (transparent) to `1` (opaque).
-`Opacity` controls PDF strokes (`CA`), including lines and shape borders, and
-defaults to `1`. `FillOpacity` controls nonstroking operations (`ca`), including
-shape fills, text fills, pictures, barcodes, and QR codes. When `FillOpacity` is
-`null`, nonstroking operations inherit `Opacity`. Both settings persist across
-pages and are restored by `SaveState`. Changing either setting finishes any
-pending line using the previous opacity.
-
-```cs
-using (pdf.SaveState()) {
-    pdf.Opacity = 1f;
-    pdf.FillOpacity = 0.25f;
-    pdf.Rectangle(100, 50, fill: true);
-
-    pdf.MoveTo(110, 0).PaintPicture(image, width: 100);
-}
-```
 
 ## Methods
 
@@ -169,7 +149,6 @@ Times, Helvetica, Courier, Symbol and ZapfDingbats.
 
 There is a single command, `PaintPicture` which can print a `ITextImage` instance
 to the PDF file.  Pictures are positioned according to the `PictureAlignment` property.
-Pictures use `FillOpacity` when set and `Opacity` otherwise.
 
 The following sample shows how to load a picture from an embedded resource
 and adds it to the PDF:
@@ -192,6 +171,10 @@ pdf.ScaleMode = ScaleModes.Inches;
 pdf.PaintPicture(image, width: 3f);
 ```
 
+> **Note**
+>
+> Pictures use `FillOpacity` when set and `Opacity` otherwise.
+
 ## Line drawing commands
 
 | Method              | Description |
@@ -211,6 +194,16 @@ Note that once a line or polygon has begun, any call to a method other than `Lin
 `BezierTo`, `FinishLine` or `FinishPolygon` will implicitly call `FinishLine` to draw the line on the page.
 
 Lines will be 0.1 points in width if not specified by the `LineStyle.Width` property.
+
+Set `FillOpacity` to give a shape a translucent fill and an opaque border.
+
+```cs
+using (pdf.SaveState()) {
+    pdf.Opacity = 1f;
+    pdf.FillOpacity = 0.25f;
+    pdf.MoveTo(1, 1).Rectangle(2, 1, fill: true);
+}
+```
 
 ## Barcode / QR code commands
 

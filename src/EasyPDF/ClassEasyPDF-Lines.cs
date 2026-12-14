@@ -20,17 +20,6 @@ public partial class PDFWriter
     private Color _fillColor = Color.Black;
 
     /// <summary>
-    /// When a document is initially created, this initializes <see cref="_content"/>
-    /// with the proper settings to draw lines.
-    /// </summary>
-    private void _InitLineVars()
-    {
-        ForeColor = _foreColor;
-        FillColor = _fillColor;
-        _lastLineStyle = null;
-    }
-
-    /// <summary>
     /// Completes the current line being drawn.
     /// </summary>
     public PDFWriter FinishLine()
@@ -149,6 +138,8 @@ public partial class PDFWriter
             _lastLineStyle = LineStyle with { };
             _lastScaleMode = _scaleMode;
         }
+
+        ApplyOpacity();
     }
 
     /// <summary>
@@ -216,8 +207,6 @@ public partial class PDFWriter
     {
         UpdateLineStyle();
         if (!_inLine) {
-            // The graphics state must be set before the PDF path begins.
-            ApplyOpacity();
             _content.MoveTo(_currentX, _currentY);
             _polygonStartX = _currentX;
             _polygonStartY = _currentY;
@@ -274,22 +263,16 @@ public partial class PDFWriter
         var widthPoints = _Translate(width);
         var heightPoints = _Translate(height);
 
-        if (!(fill || border))
+        if (!(fill || border)) {
             return this;
+        }
 
-        ApplyOpacity();
         if (borderRadius == 0f) {
             _content.Rectangle(_currentX, _currentY, widthPoints, heightPoints);
         } else {
             _content.RoundRectangle(_currentX, _currentY, widthPoints, heightPoints, _Translate(borderRadius));
         }
-        PaintShape(border, fill);
 
-        return this;
-    }
-
-    private void PaintShape(bool border, bool fill)
-    {
         if (border) {
             if (fill)
                 _content.FillStroke();
@@ -298,6 +281,8 @@ public partial class PDFWriter
         } else {
             _content.Fill();
         }
+
+        return this;
     }
 
     /// <summary>
@@ -388,9 +373,15 @@ public partial class PDFWriter
         if (!(border || fill))
             return this;
 
-        ApplyOpacity();
         _content.Circle(_currentX, _currentY, _Translate(radius));
-        PaintShape(border, fill);
+        if (border) {
+            if (fill)
+                _content.FillStroke();
+            else
+                _content.Stroke();
+        } else {
+            _content.Fill();
+        }
 
         return this;
     }
