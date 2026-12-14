@@ -191,8 +191,9 @@ pdf.PaintPicture(image, width: 3f);
 | Rectangle           | Draws a rectangle of the specified size, optionally filling it (with/without border) and/or rounding the corners |
 | RectangleDualOffset | Draws a rectangle of the specified size, and then draws another rectangle inset by a specified amount |
 
-Note that once a line or polygon has begun, any call to a method other than `LineTo`, `CornerTo`,
-`BezierTo`, `FinishLine`, `FinishPolygon` or `Clip()` will implicitly call `FinishLine` to draw the line on the page.
+Once a line or polygon has begun, drawing commands such as `Clip(RectangleF)` implicitly
+call `FinishLine`. The exceptions are `LineTo`, `CornerTo`, `BezierTo`, `FinishLine`,
+`FinishPolygon` and the parameterless `Clip()`.
 
 Lines will be 0.1 points in width if not specified by the `LineStyle.Width` property.
 
