@@ -16,6 +16,7 @@ public partial class PDFWriter
     private float _polygonStartY;
 
     private bool _inLine;
+    private int _pathStart;
     private Color _foreColor = Color.Black;
     private Color _fillColor = Color.Black;
 
@@ -219,6 +220,7 @@ public partial class PDFWriter
     {
         UpdateLineStyle();
         if (!_inLine) {
+            _pathStart = _content.InternalBuffer.Size;
             _content.MoveTo(_currentX, _currentY);
             _polygonStartX = _currentX;
             _polygonStartY = _currentY;

@@ -181,6 +181,7 @@ pdf.PaintPicture(image, width: 3f);
 |---------------------|-------------|
 | BezierTo            | Starts or continues a line or polygon around a bezier curve |
 | Circle              | Draws a circle at the specified coordinates |
+| Clip                | Clips drawing to the current path or a specified rectangle |
 | CornerTo            | Starts or continues a line or polygon around a rounded corner to another coordinate (draws an arc) |
 | FinishLine          | Ends the line and draws it |
 | FinishPolygon       | Ends a polygon and draws it |
@@ -191,7 +192,8 @@ pdf.PaintPicture(image, width: 3f);
 | RectangleDualOffset | Draws a rectangle of the specified size, and then draws another rectangle inset by a specified amount |
 
 Note that once a line or polygon has begun, any call to a method other than `LineTo`, `CornerTo`,
-`BezierTo`, `FinishLine` or `FinishPolygon` will implicitly call `FinishLine` to draw the line on the page.
+`BezierTo`, `FinishLine`, `FinishPolygon` or the parameterless `Clip()` will implicitly call
+`FinishLine` to draw the line on the page.
 
 Lines will be 0.1 points in width if not specified by the `LineStyle.Width` property.
 
